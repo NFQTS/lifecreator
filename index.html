@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHITECT • Your Life, Transformed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .title { font-family: 'Space Grotesk', sans-serif; }
+        .hero-bg {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+        .card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(147, 51, 234, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+    <div class="hero-bg fixed inset-0 overflow-hidden pointer-events-none">
+        <div id="particles"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-6 py-12 relative">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-16">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-violet-600 rounded-2xl flex items-center justify-center text-xl font-bold">A</div>
+                <h1 class="title text-4xl font-semibold tracking-tighter">ARCHITECT</h1>
+            </div>
+            <button onclick="newTransformation()" class="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-2xl flex items-center gap-2 transition">
+                <i class="fas fa-plus"></i> New Life
+            </button>
+        </div>
+
+        <!-- Hero -->
+        <div class="text-center mb-20">
+            <div class="inline-flex items-center gap-2 bg-white/5 px-4 py-2 rounded-3xl mb-6 text-sm">
+                <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                Instant • Private • Life-Changing
+            </div>
+            <h2 class="title text-7xl font-bold tracking-tighter mb-6 leading-none">
+                Describe your future.<br>
+                <span class="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">Watch it build itself.</span>
+            </h2>
+            <p class="text-xl text-zinc-400 max-w-lg mx-auto">One sentence. A complete personal operating system appears. Plans. Habits. Vision. Momentum.</p>
+        </div>
+
+        <!-- Input -->
+        <div class="max-w-2xl mx-auto mb-20">
+            <div class="bg-zinc-900 border border-zinc-700 rounded-3xl p-2 shadow-2xl">
+                <div class="flex gap-3">
+                    <input id="input" type="text" 
+                           class="flex-1 bg-transparent px-8 py-6 text-lg outline-none placeholder-zinc-500"
+                           placeholder="I want to build a 6-figure business while traveling full-time...">
+                    <button onclick="generatePlan()" 
+                            class="bg-white text-black px-10 rounded-2xl font-semibold hover:scale-105 transition flex items-center gap-2">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        ARCHITECT
+                    </button>
+                </div>
+            </div>
+            <p class="text-center text-xs text-zinc-500 mt-4">Examples: "Lose 30lbs and run a marathon" • "Find purpose after burnout" • "Double my income this year"</p>
+        </div>
+
+        <!-- Output Dashboard (hidden initially) -->
+        <div id="dashboard" class="hidden">
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h3 id="greeting" class="title text-5xl font-bold"></h3>
+                    <p id="tagline" class="text-emerald-400 text-lg"></p>
+                </div>
+                <button onclick="exportPDF()" class="text-sm flex items-center gap-2 text-zinc-400 hover:text-white">
+                    <i class="fas fa-download"></i> Export PDF
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Vision -->
+                <div class="md:col-span-7 bg-zinc-900 rounded-3xl p-8 card">
+                    <h4 class="uppercase tracking-widest text-xs mb-4 text-violet-400">Your Future Vision</h4>
+                    <canvas id="visionCanvas" width="600" height="280" class="w-full rounded-2xl bg-black"></canvas>
+                </div>
+
+                <!-- Quick Wins -->
+                <div class="md:col-span-5 bg-zinc-900 rounded-3xl p-8 card">
+                    <h4 class="uppercase tracking-widest text-xs mb-6 text-amber-400">Next 7 Days</h4>
+                    <div id="quickwins" class="space-y-4"></div>
+                </div>
+
+                <!-- 30-Day Plan -->
+                <div class="md:col-span-12 bg-zinc-900 rounded-3xl p-8 card">
+                    <h4 class="uppercase tracking-widest text-xs mb-6">30-Day Transformation Plan</h4>
+                    <div id="plan" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </div>
+
+                <!-- Habits -->
+                <div class="md:col-span-5 bg-zinc-900 rounded-3xl p-8 card">
+                    <h4 class="uppercase tracking-widest text-xs mb-6">Daily Habits</h4>
+                    <div id="habits" class="space-y-3"></div>
+                </div>
+
+                <!-- Mindset -->
+                <div class="md:col-span-7 bg-zinc-900 rounded-3xl p-8 card">
+                    <h4 class="uppercase tracking-widest text-xs mb-6 text-fuchsia-400">Mindset Shifts</h4>
+                    <div id="mindset" class="space-y-6"></div>
+                </div>
+            </div>
+
+            <div class="text-center mt-16 text-zinc-500 text-sm">
+                This is your private Life OS. Refresh to come back anytime. Share the link — change lives.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script already loaded
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 20 + 15) + 's';
+                p.style.opacity = Math.random() * 0.5 + 0.2;
+                container.appendChild(p);
+            }
+        }
+
+        function generatePlan() {
+            const input = document.getElementById('input').value.trim();
+            if (!input) return alert("Tell me something about your future.");
+
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('greeting').textContent = "Welcome to your new life, Architect.";
+
+            // Personalized tagline
+            const tagline = document.getElementById('tagline');
+            tagline.textContent = input.length > 60 ? input.substring(0, 57) + "..." : input;
+
+            // Vision Canvas
+            const canvas = document.getElementById('visionCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = 'bold 32px Space Grotesk';
+            ctx.fillStyle = '#a5b4fc';
+            ctx.fillText('YOUR FUTURE SELF', 40, 80);
+            ctx.font = '20px Inter';
+            ctx.fillStyle = '#c4d0ff';
+            ctx.fillText('Confident • Free • Impactful', 40, 130);
+
+            // Quick wins (procedural)
+            const winsHTML = `
+                <div class="flex gap-4 items-start"><i class="fas fa-check text-emerald-400 mt-1"></i><div><p class="font-medium">Clarity Call</p><p class="text-xs text-zinc-400">Book 30min reflection today</p></div></div>
+                <div class="flex gap-4 items-start"><i class="fas fa-check text-emerald-400 mt-1"></i><div><p class="font-medium">Environment Reset</p><p class="text-xs text-zinc-400">Clear one space for deep work</p></div></div>
+            `;
+            document.getElementById('quickwins').innerHTML = winsHTML;
+
+            // 30-day plan
+            const planHTML = `
+                <div class="bg-zinc-800/50 p-6 rounded-2xl"><div class="text-emerald-400 text-sm mb-1">Week 1</div><p class="font-semibold">Foundation Building</p><ul class="text-sm text-zinc-400 mt-3 space-y-1"><li>• Daily audit of energy</li><li>• Define 3 core metrics</li></ul></div>
+                <div class="bg-zinc-800/50 p-6 rounded-2xl"><div class="text-violet-400 text-sm mb-1">Week 2-3</div><p class="font-semibold">Momentum Phase</p><ul class="text-sm text-zinc-400 mt-3 space-y-1"><li>• Execute first experiments</li><li>• Weekly review ritual</li></ul></div>
+                <div class="bg-zinc-800/50 p-6 rounded-2xl"><div class="text-amber-400 text-sm mb-1">Week 4</div><p class="font-semibold">Integration</p><ul class="text-sm text-zinc-400 mt-3 space-y-1"><li>• Measure progress</li><li>• Celebrate & adjust</li></ul></div>
+            `;
+            document.getElementById('plan').innerHTML = planHTML;
+
+            // Habits
+            const habits = [
+                {name: "Morning Vision (10min)", checked: false},
+                {name: "Deep Work Block", checked: true},
+                {name: "Movement / Nature", checked: false},
+                {name: "Evening Reflection", checked: false}
+            ];
+            let habitsHTML = '';
+            habits.forEach((h, i) => {
+                habitsHTML += `<label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" ${h.checked?'checked':''} onchange="this.parentElement.style.textDecoration = this.checked ? 'line-through' : 'none'" class="w-5 h-5 accent-violet-500"><span class="text-zinc-300">${h.name}</span></label>`;
+            });
+            document.getElementById('habits').innerHTML = habitsHTML;
+
+            // Mindset
+            document.getElementById('mindset').innerHTML = `
+                <div class="border-l-4 border-fuchsia-500 pl-6"><p class="italic">"The version of you that already succeeded is waiting on the other side of consistent tiny actions."</p></div>
+                <div class="text-sm opacity-70">Identity shift: From dreamer → Architect. You design systems, not just goals.</div>
+            `;
+
+            // Save to localStorage
+            localStorage.setItem('lastTransformation', JSON.stringify({input, date: new Date().toISOString()}));
+        }
+
+        function newTransformation() {
+            if (confirm("Start a fresh transformation?")) {
+                document.getElementById('dashboard').classList.add('hidden');
+                document.getElementById('input').value = '';
+            }
+        }
+
+        function exportPDF() {
+            alert("In a real version this would use jsPDF to export your full plan beautifully. For this demo: screenshot the page or print!");
+            window.print();
+        }
+
+        // Init
+        window.onload = () => {
+            createParticles();
+            // Load previous if exists
+            if (localStorage.getItem('lastTransformation')) {
+                document.getElementById('dashboard').classList.remove('hidden');
+                // Could restore more but keeping simple
+            }
+            // Keyboard support
+            document.getElementById('input').addEventListener('keypress', e => {
+                if (e.key === 'Enter') generatePlan();
+            });
+        };
+    </script>
+</body>
+</html>
